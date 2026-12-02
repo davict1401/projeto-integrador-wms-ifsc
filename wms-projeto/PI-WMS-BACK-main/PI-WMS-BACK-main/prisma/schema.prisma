@@ -1,0 +1,76 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Product {
+  id         Int        @id @default(autoincrement())
+  name       String
+  price      Float
+  stock      Int
+  movements  Movement[] 
+  orders     Order[]
+
+  // relacionamento opcional com Localização (onDelete: SetNull)
+  locationId Int?
+  location   Location?  @relation(fields: [locationId], references: [id], onDelete: SetNull)
+}
+
+model Movement {
+  id        Int      @id @default(autoincrement())
+  type      String  
+  quantity  Int
+  createdAt DateTime @default(now())
+
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  name             String
+  email            String    @unique
+  password         String
+
+  // campos para perfil e nível de acesso  
+  role             String    @default("OPERATOR") 
+  avatar           String?
+  active           Boolean    @default(true)
+  
+  // campos para a recuperação de senha
+  resetCode        String?  
+  resetCodeExpires DateTime? 
+
+  // relacionamento com Movement 
+  movements        Movement[]
+}
+
+model Order {
+  id           Int      @id @default(autoincrement())
+  customerName String   // Nome do cliente
+  quantity     Int      // Quantidade pedida
+  status       String   // "Pendente" ou "Separado"
+  createdAt    DateTime @default(now())
+  
+  productId    Int
+  // onDelete: Cascade
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+}
+
+model Location {
+  id       Int       @id @default(autoincrement())
+  zone     String    
+  aisle    String    
+  shelf    String    
+  
+  // uma localização pode armazenar vários produtos
+  products Product[]
+}
