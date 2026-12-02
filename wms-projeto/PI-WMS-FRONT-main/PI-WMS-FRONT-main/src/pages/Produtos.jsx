@@ -27,19 +27,28 @@ export default function Produtos() {
     // Busca produtos
     fetch("http://localhost:3000/products")
       .then((res) => res.json())
-      .then((dados) => setListaProdutos(dados))
+      .then((dados) => setListaProdutos(Array.isArray(dados) ? dados : []))
       .catch((err) => console.error("Erro ao carregar produtos:", err));
       
     // Busca localizações para o dropdown
     fetch("http://localhost:3000/locations")
       .then((res) => res.json())
-      .then((dados) => setListaLocalizacoes(dados))
+      .then((dados) => setListaLocalizacoes(Array.isArray(dados) ? dados : []))
       .catch((err) => console.error("Erro ao carregar localizações:", err));
   };
 
   useEffect(() => {
     carregarDados();
   }, []);
+
+  const totalPaginas = Math.max(1, Math.ceil(listaProdutos.length / itensPorPagina));
+
+  // Se excluir o(s) último(s) item(ns) de uma página avançada, recua para a última página válida
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [listaProdutos.length, totalPaginas, paginaAtual]);
 
   const handleOpen = (produto = null) => {
     if (produto) {
@@ -108,7 +117,6 @@ export default function Produtos() {
   };
 
   // Lógica de Paginação
-  const totalPaginas = Math.ceil(listaProdutos.length / itensPorPagina);
   const indiceUltimoItem = paginaAtual * itensPorPagina;
   const indicePrimeiroItem = indiceUltimoItem - itensPorPagina;
   const itensPaginados = listaProdutos.slice(indicePrimeiroItem, indiceUltimoItem);

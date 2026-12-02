@@ -25,13 +25,22 @@ export default function Localizacoes() {
   const carregarLocalizacoes = () => {
     fetch("http://localhost:3000/locations")
       .then((res) => res.json())
-      .then((dados) => setListaLocalizacoes(dados))
+      .then((dados) => setListaLocalizacoes(Array.isArray(dados) ? dados : []))
       .catch((err) => console.error("Erro ao carregar:", err));
   };
 
   useEffect(() => {
     carregarLocalizacoes();
   }, []);
+
+  const totalPaginas = Math.max(1, Math.ceil(listaLocalizacoes.length / itensPorPagina));
+
+  // Se excluir o(s) último(s) item(ns) de uma página avançada, recua para a última página válida
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [listaLocalizacoes.length, totalPaginas, paginaAtual]);
 
   const handleOpen = (local = null) => {
     if (local) {
@@ -91,7 +100,6 @@ export default function Localizacoes() {
   };
 
   // Lógica de Paginação
-  const totalPaginas = Math.ceil(listaLocalizacoes.length / itensPorPagina);
   const indiceUltimoItem = paginaAtual * itensPorPagina;
   const indicePrimeiroItem = indiceUltimoItem - itensPorPagina;
   const itensPaginados = listaLocalizacoes.slice(indicePrimeiroItem, indiceUltimoItem);

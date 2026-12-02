@@ -58,7 +58,7 @@ export default function Usuarios() {
       const res = await fetch(API_URL);
       if (!res.ok) throw new Error("Erro ao carregar lista de usuários.");
       const dados = await res.json();
-      setListaUsuarios(dados);
+      setListaUsuarios(Array.isArray(dados) ? dados : []);
     } catch (err) {
       setMensagemGlobal({ texto: err.message || "Erro de conexão.", tipo: "error" });
     } finally {
@@ -69,6 +69,15 @@ export default function Usuarios() {
   useEffect(() => {
     carregarUsuarios();
   }, []);
+
+  const totalPaginas = Math.max(1, Math.ceil(listaUsuarios.length / itensPorPagina));
+
+  // Garante que paginaAtual nunca fique acima do total de páginas disponível
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [listaUsuarios.length, totalPaginas, paginaAtual]);
 
   const getInicial = (nome) => {
     if (!nome) return "U";
@@ -265,7 +274,6 @@ export default function Usuarios() {
   };
 
   // Lógica de Paginação
-  const totalPaginas = Math.ceil(listaUsuarios.length / itensPorPagina);
   const indiceUltimoItem = paginaAtual * itensPorPagina;
   const indicePrimeiroItem = indiceUltimoItem - itensPorPagina;
   const itensPaginados = listaUsuarios.slice(indicePrimeiroItem, indiceUltimoItem);
