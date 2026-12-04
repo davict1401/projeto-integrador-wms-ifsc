@@ -303,7 +303,6 @@ export default function Usuarios() {
                   <TableHead>
                     <TableRow>
                       <TableCell sx={{ fontWeight: "bold" }}>Nome Completo</TableCell>
-                      <TableCell sx={{ fontWeight: "bold" }}>Perfil</TableCell>
                       <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>
                       <TableCell align="right" sx={{ fontWeight: "bold" }}>Ações</TableCell>
                     </TableRow>
@@ -313,9 +312,6 @@ export default function Usuarios() {
                       <TableRow key={u.id}>
                         <TableCell>{u.name}</TableCell>
                         <TableCell>
-                          <Chip label={u.role === "ADMIN" ? "Administrador" : "Operador"} color={u.role === "ADMIN" ? "primary" : "default"} size="small" />
-                        </TableCell>
-                        <TableCell>
                           <Chip label={u.active !== false ? "Ativo" : "Inativo"} color={u.active !== false ? "success" : "default"} variant={u.active !== false ? "filled" : "outlined"} size="small" />
                         </TableCell>
                         <TableCell align="right">
@@ -324,7 +320,7 @@ export default function Usuarios() {
                       </TableRow>
                     ))}
                     {listaUsuarios.length === 0 && (
-                      <TableRow><TableCell colSpan={4} align="center">Nenhum usuário cadastrado.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={3} align="center">Nenhum usuário cadastrado.</TableCell></TableRow>
                     )}
                   </TableBody>
                 </Table>

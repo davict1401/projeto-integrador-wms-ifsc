@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   Typography, Paper, Table, TableHead, TableRow, TableCell,
   TableBody, Button, IconButton, Dialog, DialogTitle,
-  DialogContent, DialogContentText, DialogActions, TextField, Stack, Box, Pagination
+  DialogContent, DialogContentText, DialogActions, TextField, Stack, Box, Pagination, Alert
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -13,6 +13,7 @@ export default function Localizacoes() {
 
   const [localAtual, setLocalAtual] = useState({ zone: "", aisle: "", shelf: "" });
   const [editandoId, setEditandoId] = useState(null);
+  const [mensagem, setMensagem] = useState({ texto: "", tipo: "success" });
 
   // Estados do Modal de Exclusão
   const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
@@ -59,8 +60,9 @@ export default function Localizacoes() {
   };
 
   const handleSave = () => {
-    const metodo = editandoId ? "PUT" : "POST";
-    const url = editandoId 
+    const foiEdicao = Boolean(editandoId);
+    const metodo = foiEdicao ? "PUT" : "POST";
+    const url = foiEdicao 
       ? `http://localhost:3000/locations/${editandoId}` 
       : "http://localhost:3000/locations";
 
@@ -69,12 +71,20 @@ export default function Localizacoes() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(localAtual),
     })
-    .then(() => {
+    .then((res) => {
+      if (!res.ok) throw new Error("Erro ao salvar localização.");
       carregarLocalizacoes();
-      if (!editandoId) setPaginaAtual(1); // Volta para a primeira página ao criar novo item
+      if (!foiEdicao) setPaginaAtual(1); // Volta para a primeira página ao criar novo item
       handleClose();
+      setMensagem({
+        texto: foiEdicao ? "Localização Atualizada com Sucesso" : "Localização cadastrada com sucesso!",
+        tipo: "success",
+      });
     })
-    .catch((err) => console.error("Erro ao salvar:", err));
+    .catch((err) => {
+      console.error("Erro ao salvar:", err);
+      setMensagem({ texto: "Erro ao salvar localização.", tipo: "error" });
+    });
   };
 
   const handleClickExcluir = (id) => {
@@ -85,12 +95,17 @@ export default function Localizacoes() {
   const confirmarExclusao = () => {
     if (localParaExcluir) {
       fetch(`http://localhost:3000/locations/${localParaExcluir}`, { method: "DELETE" })
-        .then(() => {
+        .then((res) => {
+          if (!res.ok) throw new Error("Erro ao excluir localização.");
           carregarLocalizacoes();
           setOpenConfirmDialog(false);
           setLocalParaExcluir(null);
+          setMensagem({ texto: "Localização excluída com sucesso!", tipo: "success" });
         })
-        .catch((err) => console.error("Erro ao excluir:", err));
+        .catch((err) => {
+          console.error("Erro ao excluir:", err);
+          setMensagem({ texto: "Erro ao excluir localização.", tipo: "error" });
+        });
     }
   };
 
@@ -107,6 +122,16 @@ export default function Localizacoes() {
   return (
     <>
       <Typography variant="h4" sx={{ mb: 3 }}>Localizações</Typography>
+
+      {mensagem.texto && (
+        <Alert
+          severity={mensagem.tipo}
+          onClose={() => setMensagem({ texto: "", tipo: "success" })}
+          sx={{ mb: 3 }}
+        >
+          {mensagem.texto}
+        </Alert>
+      )}
 
       <Paper sx={{ p: 3, borderRadius: 3 }}>
         <Button variant="contained" sx={{ mb: 2 }} onClick={() => handleOpen()}>
