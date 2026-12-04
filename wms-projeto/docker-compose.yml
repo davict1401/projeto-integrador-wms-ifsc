@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: ./PI-WMS-BACK-main/PI-WMS-BACK-main
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - PORT=3000
+
+  frontend:
+    build:
+      context: ./PI-WMS-FRONT-main/PI-WMS-FRONT-main
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
